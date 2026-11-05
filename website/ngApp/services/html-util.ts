@@ -965,9 +965,10 @@ namespace Ally
     /**
      * Represents an exception returned from an API endpoint
      */
-    export class ExceptionResult
+    export interface ExceptionResult
     {
         exceptionMessage: string;
+        overrideStatusCode: number;
     }
 
 

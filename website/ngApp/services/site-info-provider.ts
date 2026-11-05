@@ -65,7 +65,7 @@ namespace Ally
         hasStripeAchPendingMicroDeposits: boolean;
         stripeAchSetupIntentId: string;
         stripeAchPaymentMethodId: string;
-        
+
         boardPosition: number;
         assessmentPaymentHistory: string[];
         assessmentAmount: number;
@@ -182,13 +182,13 @@ namespace Ally
         userInfo: UserInfo = new Ally.UserInfo();
         isLoggedIn: boolean = false;
         xdLocalStorage: any;
-        _rootScope: ng.IRootScopeService;
-        authToken: string;
+        private _rootScope: ng.IRootScopeService | null = null;
+        authToken: string | null = null;
         static readonly AlwaysDiscussDate = new Date( 2018, 7, 1 ); // Groups created after August (note the 0-index month) 1, 2018 always have discussion enabled
         static readonly AlwaysBulletinBoardDate = new Date( 2024, 8, 8 ); // Groups created after September 8, 2024 always have the bulleting board enabled
 
         // Retrieve the basic information for the current site
-        refreshSiteInfo( $rootScope: ng.IRootScopeService, $http: ng.IHttpService, $q: ng.IQService ) : ng.IPromise<any>
+        refreshSiteInfo( $rootScope: ng.IRootScopeService, $http: ng.IHttpService, $q: ng.IQService ): ng.IPromise<any>
         {
             this._rootScope = $rootScope;
 
@@ -222,10 +222,10 @@ namespace Ally
             };
 
             // Retrieve information for the current association
-            //const GetInfoUri = "/api/GroupSite";
             const GetInfoUri = "https://0.webappapi.communityally.org/api/GroupSite";
             //const GetInfoUri = "https://0.webappapi.mycommunityally.org/api/GroupSite";
-            $http.get( GetInfoUri ).then(
+
+            $http.get<AllySiteInfo>( GetInfoUri ).then(
                 ( httpResponse: ng.IHttpPromiseCallbackArg<AllySiteInfo> ) =>
                 {
                     // If we received data but the user isn't logged-in
@@ -242,7 +242,7 @@ namespace Ally
                                     //console.log( "Received cross domain token:" + xdResponse.value );
                                     this.setAuthToken( xdResponse.value );
 
-                                    $http.get( GetInfoUri ).then(
+                                    $http.get<AllySiteInfo>( GetInfoUri ).then(
                                         ( httpResponse: ng.IHttpPromiseCallbackArg<AllySiteInfo> ) =>
                                         {
                                             onSiteInfoReceived( httpResponse.data );
@@ -268,7 +268,7 @@ namespace Ally
                 },
                 ( httpResponse: ng.IHttpPromiseCallbackArg<ExceptionResult> ) =>
                 {
-                    onRequestFailed( httpResponse.data );
+                    onRequestFailed( httpResponse.data! );
                 }
             );
 
@@ -296,7 +296,7 @@ namespace Ally
         // Log-in and application start both retrieve information about the current association's site.
         // This function should be used to properly populate the scope with the information.
         // Returns true if we redirected the user, otherwise false
-        handleSiteInfo( siteInfo: AllySiteInfo, $rootScope: ng.IRootScopeService, $http: ng.IHttpService )
+        handleSiteInfo( siteInfo: AllySiteInfo | null, $rootScope: ng.IRootScopeService, $http: ng.IHttpService )
         {
             //console.log( "In handleSiteInfo", siteInfo );
             //debugger;
@@ -342,7 +342,7 @@ namespace Ally
             let privateSiteInfo = siteInfo.privateSiteInfo;
             if( !privateSiteInfo )
                 privateSiteInfo = new PrivateSiteInfo();
-            
+
             this.privateSiteInfo = privateSiteInfo as ChtnPrivateSiteInfo;
 
             // Store the Google lat/lon object to make life easier later
@@ -354,7 +354,7 @@ namespace Ally
 
             $rootScope.isPremiumPlanActive = this.privateSiteInfo.isPremiumPlanActive;
             $rootScope.isPremiumPlanTrial = moment().isBefore( moment( this.privateSiteInfo.creationDate ).add( 3, "months" ) );
-            
+
             this.userInfo = siteInfo.userInfo;
             $rootScope.userInfo = siteInfo.userInfo;
 
@@ -380,7 +380,7 @@ namespace Ally
                     if( $rootScope.userInfo.lastName )
                         effectiveName += " " + $rootScope.userInfo.lastName;
 
-                    let effectiveEmail: string = null;
+                    let effectiveEmail: string | null = null;
                     if( $rootScope.userInfo.emailAddress && $rootScope.userInfo.emailAddress.indexOf( "@" ) !== -1 )
                         effectiveEmail = $rootScope.userInfo.emailAddress;
 
@@ -388,7 +388,7 @@ namespace Ally
                     if( typeof ( ( window as any ).FreshworksWidget ) !== "undefined" )
                     {
                         ( window as any ).FreshworksWidget( 'identify', 'ticketForm', { name: effectiveName, email: effectiveEmail } );
-                        
+
                         // Prefill the subject so it shows up nicely in Freshdesk...
                         ( window as any ).FreshworksWidget( 'prefill', 'ticketForm', { subject: AppConfig.appName + ' Support Request ' + new Date().toLocaleDateString() } );
 
@@ -440,7 +440,7 @@ namespace Ally
                     $rootScope.shouldExpandSwitchGroups = false;
                     $rootScope.isSwitchingGroups = false;
                     //console.log( "$rootScope.selectedSwitchGroupId", $rootScope.selectedSwitchGroupId );
-                    $http.get( "/api/MyProfile/GetMyGroups" ).then(
+                    $http.get<FoundGroup[]>( "/api/MyProfile/GetMyGroups" ).then(
                         ( response: ng.IHttpPromiseCallbackArg<FoundGroup[]> ) =>
                         {
                             $rootScope.allUsersGroups = response.data;
@@ -452,9 +452,9 @@ namespace Ally
                                     curGroup.dropDownLabel = `${curGroup.fullName} (${curGroup.friendlyAppName})`;
                             }
                         },
-                        ( httpResponse: ng.IHttpPromiseCallbackArg<ExceptionResult> ) => console.log( "Failed to get user's groups", httpResponse.data.exceptionMessage )
+                        ( httpResponse: ng.IHttpPromiseCallbackArg<ExceptionResult> ) => console.log( "Failed to get user's groups", httpResponse.data!.exceptionMessage )
                     );
-                }, 1000 );                
+                }, 1000 );
             }
             // Otherwise the user is not logged-in
             else
@@ -486,7 +486,7 @@ namespace Ally
                         //$location.path( "/Login" );
                         //Ally.HtmlUtil2.globalRedirect( this.publicSiteInfo.baseUrl + loginPath );
 
-                        
+
                     }
                     else
                         Ally.HtmlUtil2.globalRedirect( "https://login." + AppConfig.baseTld + LoginPath );
@@ -550,7 +550,7 @@ namespace Ally
             const deferred = $q.defer<SiteInfoService>();
 
             SiteInfoProvider.siteInfo.xdLocalStorage = xdLocalStorage;
-            
+
             if( SiteInfoProvider.isSiteInfoLoaded )
             {
                 deferred.resolve( SiteInfoProvider.siteInfo );
@@ -614,8 +614,8 @@ namespace Ally
         // Use statics because this class is used to resolve the route before the Angular app is
         // allowed to run
         public static siteInfo = new Ally.SiteInfoService();
-        
-        public $get() : SiteInfoService
+
+        public $get(): SiteInfoService
         {
             // This used to be a warning if we tried to access data before we had it, but it's
             // normal since our switch to certain loading logic
@@ -627,14 +627,16 @@ namespace Ally
     }
 
 
-    export class AllySiteInfo {
+    export class AllySiteInfo
+    {
         publicSiteInfo: PublicSiteInfo;
         privateSiteInfo: PrivateSiteInfo;
         userInfo: UserInfo;
     }
 
 
-    export class LoginResults {
+    export class LoginResults
+    {
         authToken: string;
         tokenExpirationUtc: Date;
         siteInfo: AllySiteInfo;

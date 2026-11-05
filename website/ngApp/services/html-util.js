@@ -661,10 +661,4 @@ var Ally;
     HtmlUtil2.dotNetTimeRegEx2 = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z?$/;
     HtmlUtil2.NoTinyMceErrorMsg = "It appears the TinyMCE rich text editor failed to initialize. Please try refreshing the page. If the problem persists, TinyMCE may be down and you'll need to wait until it's up and running again.";
     Ally.HtmlUtil2 = HtmlUtil2;
-    /**
-     * Represents an exception returned from an API endpoint
-     */
-    class ExceptionResult {
-    }
-    Ally.ExceptionResult = ExceptionResult;
 })(Ally || (Ally = {}));
