@@ -164,23 +164,23 @@
                     </div>
                 </div>
 
-                <div class="col-md-6 col-sm-12" data-ng-if="$ctrl.showIsRenter">
-                    <div class="mb-3 row">
-                        <label for="is-renter-checkbox" class="col-sm-4 col-12 text-sm-end form-label px-3">Is a Renter/Manager:</label>
-                        <div class="col-sm-8 col-12">
-                            <input id="is-renter-checkbox" class="validation-label" type="checkbox" data-ng-model="$ctrl.editUser.isRenter" />
-                            <br />
-                            <span class="note-text">Indicates this person is not a {{ $ctrl.homeName.toLowerCase() }} owner.</span>
-                        </div>
-                    </div>
-                </div>
-
                 <div class="col-md-6 col-sm-12">
                     <div class="mb-3 row">
                         <label for="is-site-manager-checkbox" class="col-sm-4 col-12 text-sm-end form-label px-3">Is Admin:</label>
                         <div class="col-sm-8 col-12">
                             <input id="is-site-manager-checkbox" type="checkbox" data-ng-model="$ctrl.editUser.isSiteManager" /><br>
                             <span class="note-text">Admin users can edit site information.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-sm-12" data-ng-if="$ctrl.showIsRenter">
+                    <div class="mb-3 row" data-ng-if="$ctrl.editUser.singleUnitId || $ctrl.editUser.units.length > 0">
+                        <label for="is-renter-checkbox" class="col-sm-4 col-12 text-sm-end form-label px-3">Is a Renter/Manager:</label>
+                        <div class="col-sm-8 col-12">
+                            <input id="is-renter-checkbox" class="validation-label" type="checkbox" data-ng-model="$ctrl.editUser.isRenter" />
+                            <br />
+                            <span class="note-text">Indicates this person is not the {{ $ctrl.homeName.toLowerCase() }} owner.</span>
                         </div>
                     </div>
                 </div>
