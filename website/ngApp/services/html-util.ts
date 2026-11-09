@@ -974,7 +974,7 @@ namespace Ally
 
     export interface ITinyMce
     {
-        getContent(): string;
+        getContent(options?:any): string;
         setContent( v: string ): void;
         on( eventName: string, listener: any ): void;
         shortcuts: any;

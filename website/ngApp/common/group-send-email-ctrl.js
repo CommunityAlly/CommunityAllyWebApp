@@ -7,12 +7,13 @@ var Ally;
         /**
          * The constructor for the class
          */
-        constructor($http, fellowResidents, $rootScope, siteInfo, $scope) {
+        constructor($http, fellowResidents, $rootScope, siteInfo, $scope, $timeout) {
             this.$http = $http;
             this.fellowResidents = fellowResidents;
             this.$rootScope = $rootScope;
             this.siteInfo = siteInfo;
             this.$scope = $scope;
+            this.$timeout = $timeout;
             this.isLoadingEmail = false;
             this.messageObject = new HomeEmailMessage();
             this.showDiscussionEveryoneWarning = false;
@@ -33,6 +34,7 @@ var Ally;
             this.isPremiumPlanActive = false;
             this.isSiteManager = false;
             this.selectedSmsRecipients = [];
+            this.messageBodyEditor = null;
         }
         /**
          * Called on each controller after all the controllers on an element have been constructed
@@ -45,6 +47,7 @@ var Ally;
             if (this.committee) {
                 this.messageObject.committeeId = this.committee.committeeId;
                 this.defaultSubject = "A message from a committee member";
+                this.hookUpWysiwygMessageBody();
             }
             else {
                 this.loadGroupEmails();
@@ -67,6 +70,23 @@ var Ally;
             });
         }
         /**
+         * Wire up the WYSIWYG message body editor
+         */
+        hookUpWysiwygMessageBody() {
+            this.$timeout(() => {
+                console.log("hookUpWysiwygMessageBody");
+                Ally.HtmlUtil2.initTinyMce("body-rich-editor", 350, { menubar: false, toolbar: "styleselect | bold italic underline | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent link | code" }).then(e => {
+                    this.messageBodyEditor = e;
+                    if (this.messageBodyEditor) {
+                        if (this.messageObject && this.messageObject.message)
+                            this.messageBodyEditor.setContent(this.messageObject.message);
+                        else
+                            this.messageBodyEditor.setContent("");
+                    }
+                });
+            }, 250);
+        }
+        /**
          * Populate the group email options
          */
         loadGroupEmails() {
@@ -82,6 +102,7 @@ var Ally;
                     this.selectedRecipient = this.availableEmailGroups[0];
                     this.onSelectEmailGroup();
                 }
+                this.hookUpWysiwygMessageBody();
             });
         }
         /**
@@ -123,14 +144,47 @@ var Ally;
             this.$rootScope.dontHandle403 = true;
             this.messageObject.shouldSendAsBoard = this.selectedSendAs.isBoardOption;
             this.messageObject.shouldSendAsCommitteeId = this.selectedSendAs.committee ? this.selectedSendAs.committee.committeeId : null;
+            this.messageObject.isBodyHtml = false;
+            if (this.messageBodyEditor && this.messageObject.sendMessageType === "email") {
+                const textOnlyMessage = this.messageBodyEditor.getContent({ format: 'text' }).trim();
+                if (!textOnlyMessage) {
+                    this.isLoadingEmail = false;
+                    this.$rootScope.dontHandle403 = false;
+                    alert("Message body is required");
+                    return;
+                }
+                this.messageObject.message = this.messageBodyEditor.getContent();
+                this.messageObject.isBodyHtml = true;
+            }
             analytics.track("sendEmail", {
                 recipientId: this.messageObject.recipientType
             });
-            this.$http.post("/api/Email/v2", this.messageObject).then((response) => {
+            const postUrl = "/api/Email/v2Form";
+            let postData = this.messageObject;
+            let postHeaders = {
+                headers: { "Content-Type": undefined } // Need to remove this to avoid the JSON body assumption by the server which blocks file upload
+            };
+            // Convert the JSON object to FormData for file upload
+            postData = new FormData();
+            for (const curKey of Object.keys(this.messageObject)) {
+                if (curKey === "attachedFiles")
+                    continue;
+                const curValue = this.messageObject[curKey];
+                if (curValue !== null && curValue !== undefined)
+                    postData.append(curKey, curValue.toString());
+            }
+            // When there are attachments, send as multipart form data
+            if (this.messageObject.attachedFiles && this.messageObject.attachedFiles.length > 0) {
+                for (const curFile of this.messageObject.attachedFiles)
+                    postData.append("attachedFiles", curFile);
+                postHeaders = { headers: { "Content-Type": undefined } }; // Need to remove this to avoid the JSON body assumption by the server
+            }
+            this.$http.post(postUrl, postData, postHeaders).then((response) => {
                 this.$rootScope.dontHandle403 = false;
                 this.isLoadingEmail = false;
                 alert(response.data);
                 this.messageObject = new HomeEmailMessage();
+                this.removeAttachedFiles();
                 this.selectedRecipient = this.defaultMessageRecipient;
                 this.messageObject.recipientType = this.defaultMessageRecipient.recipientType;
                 this.messageObject.subject = this.defaultSubject;
@@ -196,15 +250,45 @@ var Ally;
                 this.selectedSmsRecipients = residents.filter(r => this.selectedRecipient.memberUserIds.includes(r.userId) && r.hasSmsConsent && hasCorrectNotificationLevel(r));
             });
         }
+        /**
+         * Occurs when the user selects files to attach to the email
+         */
+        onAttachedFilesSelected(event) {
+            const fileInput = event.target;
+            const files = Array.from(fileInput.files || []);
+            if (files.length > 5)
+                alert("Only up to 5 files may be attached.");
+            this.messageObject.attachedFiles = files.slice(0, 5);
+        }
+        /**
+         * Remove all selected attachments
+         */
+        removeAttachedFiles() {
+            this.messageObject.attachedFiles = [];
+            const fileInput = document.getElementById("email-attachment-input");
+            if (fileInput)
+                fileInput.value = "";
+        }
         onSendTypeChange() {
             console.log("onSendTypeChange", this.messageObject.sendMessageType);
-            if (this.messageObject.sendMessageType === "text" && !this.messageObject.message) {
-                if (AppConfig.appShortName === "condo")
-                    this.messageObject.message = "Message from your condo association:\n[ENTER YOUR MESSAGE HERE]\n*Replies are not monitored*";
-                else if (AppConfig.appShortName === "hoa")
-                    this.messageObject.message = "Message from your HOA:\n[ENTER YOUR MESSAGE HERE]\n*Replies are not monitored*";
-                else if (AppConfig.appShortName === "neighborhood")
-                    this.messageObject.message = "Message from your neighborhood group:\n[ENTER YOUR MESSAGE HERE]\n*Replies are not monitored*";
+            if (this.messageObject.sendMessageType === "text") {
+                // Text messages cannot have attachments
+                this.removeAttachedFiles();
+                if (this.messageBodyEditor) {
+                    this.messageObject.message = this.messageBodyEditor.getContent({ format: 'text' });
+                    this.messageBodyEditor = null;
+                }
+                if (!this.messageObject.message) {
+                    if (AppConfig.appShortName === "condo")
+                        this.messageObject.message = "Message from your condo association:\n[ENTER YOUR MESSAGE HERE]\n*Replies are not monitored*";
+                    else if (AppConfig.appShortName === "hoa")
+                        this.messageObject.message = "Message from your HOA:\n[ENTER YOUR MESSAGE HERE]\n*Replies are not monitored*";
+                    else if (AppConfig.appShortName === "neighborhood")
+                        this.messageObject.message = "Message from your neighborhood group:\n[ENTER YOUR MESSAGE HERE]\n*Replies are not monitored*";
+                }
+            }
+            else if (this.messageObject.sendMessageType === "email") {
+                this.hookUpWysiwygMessageBody();
             }
         }
         prepopulateMessageForUnverifiedPhone() {
@@ -225,7 +309,7 @@ var Ally;
             this.selectedSendAs = this.filteredSendAsOptions.find(o => o.isBoardOption);
         }
     }
-    GroupSendEmailController.$inject = ["$http", "fellowResidents", "$rootScope", "SiteInfo", "$scope"];
+    GroupSendEmailController.$inject = ["$http", "fellowResidents", "$rootScope", "SiteInfo", "$scope", "$timeout"];
     Ally.GroupSendEmailController = GroupSendEmailController;
     class HomeEmailMessage {
         constructor() {
@@ -238,6 +322,8 @@ var Ally;
             this.shouldSendAsBoard = false;
             this.shouldSendAsCommitteeId = null;
             this.smsPriority = "notification";
+            this.isBodyHtml = false;
+            this.attachedFiles = [];
         }
     }
 })(Ally || (Ally = {}));
