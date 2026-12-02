@@ -841,6 +841,26 @@ namespace Ally
                 }
             );
         }
+
+
+        generateExportJson()
+        {
+            this.isLoading = true;
+
+            this.$http.get( `/api/Settings/FullGroupExport` ).then(
+                ( response: ng.IHttpPromiseCallbackArg<any> ) =>
+                {
+                    this.isLoading = false;
+                    const jsonString = JSON.stringify( response.data, null, 4 );
+                    HtmlUtil2.downloadFile( jsonString, `${this.siteInfo.publicSiteInfo.shortName}-full-export.json`, "application/json" );
+                },
+                ( response: ng.IHttpPromiseCallbackArg<Ally.ExceptionResult> ) =>
+                {
+                    this.isLoading = false;
+                    alert( "Failed to update status: " + response.data!.exceptionMessage );
+                }
+            );
+        }
     }
 
 

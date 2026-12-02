@@ -486,6 +486,17 @@ var Ally;
                 alert("Failed to update status: " + response.data.exceptionMessage);
             });
         }
+        generateExportJson() {
+            this.isLoading = true;
+            this.$http.get(`/api/Settings/FullGroupExport`).then((response) => {
+                this.isLoading = false;
+                const jsonString = JSON.stringify(response.data, null, 4);
+                Ally.HtmlUtil2.downloadFile(jsonString, `${this.siteInfo.publicSiteInfo.shortName}-full-export.json`, "application/json");
+            }, (response) => {
+                this.isLoading = false;
+                alert("Failed to update status: " + response.data.exceptionMessage);
+            });
+        }
     }
     ManageGroupsController.$inject = ["$http", "SiteInfo", "$timeout"];
     Ally.ManageGroupsController = ManageGroupsController;
