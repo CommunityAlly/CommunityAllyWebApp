@@ -387,17 +387,13 @@ var Ally;
                 this.isPremiumPlanActive = this.siteInfo.privateSiteInfo.isPremiumPlanActive;
                 this.premiumPlanRenewDate = new Date();
                 this.premiumPlanRenewDate = moment(this.settings.premiumPlanExpirationDate).add(1, "days").toDate();
-                if (this.settings.premiumPlanIsAutoRenewed || this.settings.hasStripeCustomerId) {
-                    this.planExpirationColor = "green";
+                if (this.settings.premiumPlanIsAutoRenewed || this.settings.hasStripeCustomerId)
                     this.$http.get("/api/Settings/StripeBillingPortal").then((response) => this.stripePortalUrl = response.data.portalUrl);
-                }
-                else {
-                    const twoMonthsBefore = moment(this.settings.premiumPlanExpirationDate).add(-2, "months");
-                    if (moment().isBefore(twoMonthsBefore))
-                        this.planExpirationColor = "green";
-                    else
-                        this.planExpirationColor = "red";
-                }
+                const twoMonthsBefore = moment(this.settings.premiumPlanExpirationDate).add(-2, "months");
+                if (moment().isBefore(twoMonthsBefore))
+                    this.planExpirationColor = "green";
+                else
+                    this.planExpirationColor = "red";
                 this.refreshMeteredUsage();
             });
         }

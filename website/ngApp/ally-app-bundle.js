@@ -683,6 +683,17 @@ var Ally;
                 alert("Failed to update status: " + response.data.exceptionMessage);
             });
         }
+        generateExportJson() {
+            this.isLoading = true;
+            this.$http.get(`/api/Settings/FullGroupExport`).then((response) => {
+                this.isLoading = false;
+                const jsonString = JSON.stringify(response.data, null, 4);
+                Ally.HtmlUtil2.downloadFile(jsonString, `${this.siteInfo.publicSiteInfo.shortName}-full-export.json`, "application/json");
+            }, (response) => {
+                this.isLoading = false;
+                alert("Failed to update status: " + response.data.exceptionMessage);
+            });
+        }
     }
     ManageGroupsController.$inject = ["$http", "SiteInfo", "$timeout"];
     Ally.ManageGroupsController = ManageGroupsController;
@@ -7918,17 +7929,13 @@ var Ally;
                 this.isPremiumPlanActive = this.siteInfo.privateSiteInfo.isPremiumPlanActive;
                 this.premiumPlanRenewDate = new Date();
                 this.premiumPlanRenewDate = moment(this.settings.premiumPlanExpirationDate).add(1, "days").toDate();
-                if (this.settings.premiumPlanIsAutoRenewed || this.settings.hasStripeCustomerId) {
-                    this.planExpirationColor = "green";
+                if (this.settings.premiumPlanIsAutoRenewed || this.settings.hasStripeCustomerId)
                     this.$http.get("/api/Settings/StripeBillingPortal").then((response) => this.stripePortalUrl = response.data.portalUrl);
-                }
-                else {
-                    const twoMonthsBefore = moment(this.settings.premiumPlanExpirationDate).add(-2, "months");
-                    if (moment().isBefore(twoMonthsBefore))
-                        this.planExpirationColor = "green";
-                    else
-                        this.planExpirationColor = "red";
-                }
+                const twoMonthsBefore = moment(this.settings.premiumPlanExpirationDate).add(-2, "months");
+                if (moment().isBefore(twoMonthsBefore))
+                    this.planExpirationColor = "green";
+                else
+                    this.planExpirationColor = "red";
                 this.refreshMeteredUsage();
             });
         }

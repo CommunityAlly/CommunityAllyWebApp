@@ -1,4 +1,4 @@
-﻿// eslint-disable-next-line @typescript-eslint/no-unused-vars, no-var
+// eslint-disable-next-line @typescript-eslint/no-unused-vars, no-var
 declare var appVer: number;
 // eslint-disable-next-line no-var
 declare var Stripe: any;
@@ -541,18 +541,13 @@ namespace Ally
                 this.premiumPlanRenewDate = moment( this.settings.premiumPlanExpirationDate ).add( 1, "days" ).toDate();
 
                 if( this.settings.premiumPlanIsAutoRenewed || this.settings.hasStripeCustomerId )
-                {
-                    this.planExpirationColor = "green";
                     this.$http.get( "/api/Settings/StripeBillingPortal" ).then( ( response: ng.IHttpPromiseCallbackArg<any> ) => this.stripePortalUrl = response.data.portalUrl );
-                }
+
+                const twoMonthsBefore = moment( this.settings.premiumPlanExpirationDate ).add( -2, "months" );
+                if( moment().isBefore( twoMonthsBefore ) )
+                    this.planExpirationColor = "green";
                 else
-                {
-                    const twoMonthsBefore = moment( this.settings.premiumPlanExpirationDate ).add( -2, "months" );
-                    if( moment().isBefore( twoMonthsBefore ) )
-                        this.planExpirationColor = "green";
-                    else
-                        this.planExpirationColor = "red";
-                }
+                    this.planExpirationColor = "red";
 
                 this.refreshMeteredUsage();
             } );
