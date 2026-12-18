@@ -394,8 +394,10 @@ NeighborhoodAppConfig.baseTld = "neighborhoodally.org";
 NeighborhoodAppConfig.baseUrl = "https://neighborhoodally.org/";
 NeighborhoodAppConfig.homeName = "Home";
 
+const NeighborHiddenPageTitles = ["Residents", "Directory", "Financials", "Polls/Voting", "Mailing/Invoices"];
+
 // Remove Residents and Manage Residents
-NeighborhoodAppConfig.menu = _.reject( NeighborhoodAppConfig.menu, function( mi ) { return mi.menuTitle === "Residents" || mi.menuTitle === "Directory"; } );
+NeighborhoodAppConfig.menu = _.reject( NeighborhoodAppConfig.menu, function( mi ) { return NeighborHiddenPageTitles.includes( mi.menuTitle! ); } );
 
 // Add them back under the name "Members"
 NeighborhoodAppConfig.menu.push( new Ally.RoutePath_v3( { path: "BuildingResidents", templateHtml: "<group-members></group-members>", menuTitle: "Members" } ) );
@@ -422,7 +424,7 @@ BlockClubAppConfig.homeName = "Home";
 BlockClubAppConfig.memberTypeLabel = "Member";
 
 // Remove Residents and Manage Residents
-BlockClubAppConfig.menu = _.reject( BlockClubAppConfig.menu, function( mi ) { return mi.menuTitle === "Residents" || mi.menuTitle === "Directory"; } );
+BlockClubAppConfig.menu = _.reject( BlockClubAppConfig.menu, function( mi ) { return NeighborHiddenPageTitles.includes( mi.menuTitle! ); } );
 
 // Add them back under the name "Members"
 BlockClubAppConfig.menu.push( new Ally.RoutePath_v3( { path: "BuildingResidents", templateHtml: "<group-members></group-members>", menuTitle: "Members" } ) );
@@ -449,7 +451,7 @@ RnoAppConfig.homeName = "Home";
 RnoAppConfig.memberTypeLabel = "Member";
 
 // Remove Residents and Manage Residents
-RnoAppConfig.menu = _.reject( RnoAppConfig.menu, mi => mi.menuTitle === "Residents" || mi.menuTitle === "Directory" );
+RnoAppConfig.menu = _.reject( RnoAppConfig.menu, mi => NeighborHiddenPageTitles.includes( mi.menuTitle! ) );
 
 // Add them back under the name "Members"
 RnoAppConfig.menu.push( new Ally.RoutePath_v3( { path: "BuildingResidents", templateHtml: "<group-members></group-members>", menuTitle: "Members" } ) );

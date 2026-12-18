@@ -6,7 +6,7 @@
                 Documents
             </a>
 
-            <a class="nav-item nav-link" data-ng-href="#!/Info/Maintenance" id="info-sub-view-link-maintenance"
+            <a class="nav-item nav-link" data-ng-if="$ctrl.showMaintenance" data-ng-href="#!/Info/Maintenance" id="info-sub-view-link-maintenance"
                data-ng-class="{'active':$ctrl.selectedView=='Maintenance','ally-active-nav':$ctrl.selectedView==='Maintenance','ally-inactive-nav':$ctrl.selectedView!=='Maintenance'}">
                 Maintenance
             </a>
