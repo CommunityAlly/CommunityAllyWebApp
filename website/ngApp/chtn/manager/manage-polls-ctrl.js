@@ -94,6 +94,9 @@ var Ally;
                         this.pollHistory[i].activeState = "inprogress";
                 }
                 this.isLoading = false;
+            }, (httpResponse) => {
+                this.isLoading = false;
+                alert("Failed to retrieve polls: " + httpResponse.data.exceptionMessage);
             });
         }
         /**

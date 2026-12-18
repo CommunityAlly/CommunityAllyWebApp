@@ -1,4 +1,4 @@
-﻿namespace Ally
+namespace Ally
 {
     /**
      * The controller for the manage polls page
@@ -64,11 +64,11 @@
             this.shouldAllowMultipleAnswers = false;
             
             this.isLoading = true;
-            this.$http.get( "/api/Poll/WhoCanVoteGroups" ).then(
+            this.$http.get<PollWhoCanVoteGroup[]>( "/api/Poll/WhoCanVoteGroups" ).then(
                 ( response: ng.IHttpPromiseCallbackArg<PollWhoCanVoteGroup[]> ) =>
                 {
                     //this.groupEmails = _.sortBy( groupEmails, e => e.displayName.toUpperCase() );
-                    this.whoCanVoteGroups = response.data;
+                    this.whoCanVoteGroups = response.data!;
 
                     // Default to owners instead of everyone for more consistent results in HOAs/condos
                     if( this.shouldShowMemberCheckbox && this.whoCanVoteGroups.some( vg => vg.recipientTypeName === "owners" ) )
@@ -111,29 +111,36 @@
 
             this.isLoading = true;
 
-            this.$http.get( "/api/Poll" ).then( ( httpResponse: ng.IHttpPromiseCallbackArg<Poll[]> ) =>
-            {
-                this.pollHistory = httpResponse.data;
-
-                // Convert the date strings to objects
-                for( let i = 0; i < this.pollHistory.length; ++i )
+            this.$http.get<Poll[]>("/api/Poll").then(
+                (httpResponse: ng.IHttpPromiseCallbackArg<Poll[]>) =>
                 {
-                    // The date comes down as a string so we need to convert it
-                    this.pollHistory[i].pollExpirationDateUtc = new Date( ( this.pollHistory[i] as any ).pollExpirationDateUtc );
+                    this.pollHistory = httpResponse.data!;
 
-                    // Remove the abstain answer since it can't be edited, but save the full answer
-                    // list for displaying results
-                    this.pollHistory[i].fullResultAnswers = this.pollHistory[i].answers;
-                    this.pollHistory[i].answers = _.reject( this.pollHistory[i].answers, function( pa ) { return pa.sortOrder === AbstainAnswerSortOrder } );
+                    // Convert the date strings to objects
+                    for( let i = 0; i < this.pollHistory.length; ++i )
+                    {
+                        // The date comes down as a string so we need to convert it
+                        this.pollHistory[i].pollExpirationDateUtc = new Date( ( this.pollHistory[i] as any ).pollExpirationDateUtc );
 
-                    if( this.isPollClosed( this.pollHistory[i] ) )
-                        this.pollHistory[i].activeState = "closed";
-                    else if( this.pollHistory[i].responses != null && this.pollHistory[i].responses.length > 0 )
-                        this.pollHistory[i].activeState = "inprogress";
+                        // Remove the abstain answer since it can't be edited, but save the full answer
+                        // list for displaying results
+                        this.pollHistory[i].fullResultAnswers = this.pollHistory[i].answers;
+                        this.pollHistory[i].answers = _.reject( this.pollHistory[i].answers, function( pa ) { return pa.sortOrder === AbstainAnswerSortOrder } );
+
+                        if( this.isPollClosed( this.pollHistory[i] ) )
+                            this.pollHistory[i].activeState = "closed";
+                        else if( this.pollHistory[i].responses != null && this.pollHistory[i].responses.length > 0 )
+                            this.pollHistory[i].activeState = "inprogress";
+                    }
+
+                    this.isLoading = false;
+                },
+                (httpResponse: ng.IHttpPromiseCallbackArg<Ally.ExceptionResult>) =>
+                {
+                    this.isLoading = false;
+                    alert("Failed to retrieve polls: " + httpResponse.data!.exceptionMessage);
                 }
-
-                this.isLoading = false;
-            } );
+            );
         }
 
 
