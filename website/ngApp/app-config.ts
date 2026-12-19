@@ -405,7 +405,7 @@ NeighborhoodAppConfig.menu.splice( 0, 0, new Ally.RoutePath_v3( { path: "ManageR
 
 // Remove assessment history and add dues history
 NeighborhoodAppConfig.menu = _.reject( NeighborhoodAppConfig.menu, function( mi ) { return mi.menuTitle === "Assessment History"; } );
-NeighborhoodAppConfig.menu.splice( 3, 0, new Ally.RoutePath_v3( { path: "DuesHistory", menuTitle:"Dues History", templateHtml: "<dues-history></dues-history>", role: Role_Manager } ) );
+//NeighborhoodAppConfig.menu.splice( 3, 0, new Ally.RoutePath_v3( { path: "DuesHistory", menuTitle:"Dues History", templateHtml: "<dues-history></dues-history>", role: Role_Manager } ) );
 
 NeighborhoodAppConfig.menu.push( new Ally.RoutePath_v3( { path: "NeighborhoodSignUp", templateHtml: "<neighborhood-sign-up-wizard></neighborhood-sign-up-wizard>", role: Role_All } ) );
 //NeighborhoodAppConfig.menu.push( new Ally.RoutePath_v3( { path: "MemberSignUp", templateHtml: "<pending-member-sign-up></pending-member-sign-up>", role: Role_All } ) );
@@ -432,7 +432,7 @@ BlockClubAppConfig.menu.splice( 0, 0, new Ally.RoutePath_v3( { path: "ManageResi
 
 // Remove assessment history and add dues history
 BlockClubAppConfig.menu = _.reject( BlockClubAppConfig.menu, function( mi ) { return mi.menuTitle === "Assessment History"; } );
-BlockClubAppConfig.menu.splice( 3, 0, new Ally.RoutePath_v3( { path: "AssessmentHistory", menuTitle: "Membership Dues History", templateHtml: "<assessment-history></assessment-history>", role: Role_Manager } ) );
+//BlockClubAppConfig.menu.splice( 3, 0, new Ally.RoutePath_v3( { path: "AssessmentHistory", menuTitle: "Membership Dues History", templateHtml: "<assessment-history></assessment-history>", role: Role_Manager } ) );
 
 BlockClubAppConfig.menu.push( new Ally.RoutePath_v3( { path: "NeighborhoodSignUp", templateHtml: "<neighborhood-sign-up-wizard></neighborhood-sign-up-wizard>", role: Role_All } ) );
 //BlockClubAppConfig.menu.push( new Ally.RoutePath_v3( { path: "MemberSignUp", templateHtml: "<pending-member-sign-up></pending-member-sign-up>", role: Role_All } ) );
@@ -459,7 +459,7 @@ RnoAppConfig.menu.splice( 0, 0, new Ally.RoutePath_v3( { path: "ManageResidents"
 
 // Remove assessment history and add dues history
 RnoAppConfig.menu = _.reject( RnoAppConfig.menu, function( mi ) { return mi.menuTitle === "Assessment History"; } );
-RnoAppConfig.menu.splice( 3, 0, new Ally.RoutePath_v3( { path: "AssessmentHistory", menuTitle: "Membership Dues History", templateHtml: "<assessment-history></assessment-history>", role: Role_Manager } ) );
+//RnoAppConfig.menu.splice( 3, 0, new Ally.RoutePath_v3( { path: "AssessmentHistory", menuTitle: "Membership Dues History", templateHtml: "<assessment-history></assessment-history>", role: Role_Manager } ) );
 
 RnoAppConfig.menu.push( new Ally.RoutePath_v3( { path: "NeighborhoodSignUp", templateHtml: "<neighborhood-sign-up-wizard></neighborhood-sign-up-wizard>", role: Role_All } ) );
 
